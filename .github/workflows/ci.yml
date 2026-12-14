@@ -50,12 +50,21 @@ jobs:
       - name: Production build
         run: pnpm build
 
-  # Runs in parallel with `checks`. Playwright builds and starts the app itself
-  # (see webServer in playwright.config.ts), then tests it on a phone-sized screen.
+  # End-to-end tests. OFF by default so the template's CI stays fast.
+  # To turn on for an app: GitHub repo > Settings > Secrets and variables > Actions >
+  # Variables > New repository variable: RUN_E2E = true. While off, the job shows as "skipped".
+  #
+  # Runs inside Playwright's official image, which already has every browser and its
+  # system libraries, so there is no slow download/apt step.
+  # The image tag MUST match the exact @playwright/test version in package.json:
+  # bump both together.
   e2e:
     name: End-to-end tests (mobile)
+    if: ${{ vars.RUN_E2E == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
 
     steps:
       - name: Get the code
@@ -72,10 +81,6 @@ jobs:
 
       - name: Install dependencies (exactly as in the lockfile)
         run: pnpm install --frozen-lockfile
-
-      # Only WebKit: the one browser our "mobile" project uses (iPhone 15)
-      - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps webkit
 
       - name: End-to-end tests
         run: pnpm test:e2e
