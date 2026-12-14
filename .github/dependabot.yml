@@ -1,0 +1,44 @@
+# Dependabot opens PRs to keep dependencies up to date. CI runs on each one.
+# Docs: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  # package.json / pnpm-lock.yaml (the "npm" ecosystem covers pnpm)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    # Groups keep the PR count low. A package goes in the first group that matches.
+    # The named groups take every update (packages that must share a version move
+    # together, majors included); "minor-and-patch" collects the rest, so any other
+    # major update gets its own PR: those can need code changes.
+    groups:
+      next:
+        # next, @next/env and eslint-config-next must stay on the same version
+        patterns: [next, "@next/*", eslint-config-next]
+      better-auth:
+        # better-auth and its plugins share a version. After an update, check the
+        # table definitions in src/db/auth-schema.ts (see the comment at its end).
+        patterns: [better-auth, "@better-auth/*"]
+      react:
+        patterns: [react, react-dom, "@types/react", "@types/react-dom"]
+      drizzle:
+        patterns: [drizzle-orm, drizzle-kit]
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The e2e job runs in mcr.microsoft.com/playwright:v<version>, which must match
+      # @playwright/test exactly, and Dependabot can't update that image tag in ci.yml.
+      # Bump both by hand together.
+      - dependency-name: "@playwright/test"
+
+  # `uses:` references in .github/workflows/*.yml
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
