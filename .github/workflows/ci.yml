@@ -65,6 +65,11 @@ jobs:
     timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble
+    # Signed-in tests need a real database. To turn them on, add a repository secret
+    # E2E_DATABASE_URL: the direct (unpooled) URL of a Neon branch kept for CI.
+    # Without it they're skipped and the rest still run.
+    env:
+      E2E_DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
 
     steps:
       - name: Get the code
@@ -82,8 +87,17 @@ jobs:
       - name: Install dependencies (exactly as in the lockfile)
         run: pnpm install --frozen-lockfile
 
+      - name: Apply migrations to the e2e database
+        if: ${{ env.E2E_DATABASE_URL != '' }}
+        run: pnpm db:migrate
+        env:
+          DATABASE_URL_UNPOOLED: ${{ env.E2E_DATABASE_URL }}
+
       - name: End-to-end tests
         run: pnpm test:e2e
+        env:
+          DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+          E2E_DATABASE: ${{ env.E2E_DATABASE_URL != '' && '1' || '' }}
 
       # On failure, keep the HTML report (with traces) to download from the run page
       - name: Upload Playwright report
