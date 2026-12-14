@@ -1,0 +1,54 @@
+# .github/workflows/ci.yml
+# Runs on every pull request and every push to main.
+# If any step fails, the PR can't be merged (once branch protection is on).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel older runs of the same PR when you push again
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - name: Install dependencies (exactly as in the lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Check migrations match the schema
+        run: pnpm drizzle-kit check
+
+      - name: Production build
+        run: pnpm next build
+        env:
+          # Build without touching a real database
+          SKIP_ENV_VALIDATION: "true"
