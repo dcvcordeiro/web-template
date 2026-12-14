@@ -40,10 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         {/* Registers the service worker. Off in dev, where a caching worker would
-            serve stale pages and hide your edits. Test it with `pnpm build && pnpm start`. */}
+            serve stale pages and hide your edits. Test it with `pnpm build && pnpm start`.
+            cacheOnNavigation is off: the worker caches no pages (see docs/adr/0001). */}
         <SerwistProvider
           swUrl="/serwist/sw.js"
           disable={process.env.NODE_ENV === "development"}
+          cacheOnNavigation={false}
         >
           {children}
         </SerwistProvider>
