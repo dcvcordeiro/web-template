@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSerwist } from "@serwist/turbopack";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -17,4 +18,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// withSerwist marks esbuild as a server-external package, so Next doesn't try to
+// bundle it: the /serwist route uses esbuild at build time to compile src/app/sw.ts.
+export default withSerwist(nextConfig);
