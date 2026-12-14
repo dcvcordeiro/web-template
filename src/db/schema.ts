@@ -4,5 +4,5 @@
 //
 //   export * from "@/modules/notes/schema";
 //
-// drizzle.config.ts reads the module files directly, so migrations don't depend on this file.
-export {};
+// drizzle.config.ts reads the schema files directly, so migrations don't depend on this file.
+export * from "./auth-schema";

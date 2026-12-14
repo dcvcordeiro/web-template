@@ -9,7 +9,7 @@ I'm using these projects to learn, so explain non-obvious decisions briefly when
 - Next.js (App Router) + TypeScript (strict)
 - Tailwind CSS + shadcn/ui
 - Postgres on Neon, accessed via Drizzle ORM
-- Better Auth for login (passkeys, GitHub sign-in as fallback; sessions stored in Postgres)
+- Better Auth for login (passkeys, Google and email links; sessions stored in Postgres). See `docs/adr/0002-auth-design.md`
 - Zod for all input validation
 - Serwist for the service worker (PWA)
 - Vitest (unit) + Playwright (e2e, mobile viewport)
@@ -28,7 +28,8 @@ I'm using these projects to learn, so explain non-obvious decisions briefly when
 - `src/modules/<module>/`: logic for that area: `schema.ts`, `queries.ts`, `actions.ts`, `validation.ts`
 - `src/db/`: Drizzle client and shared schema exports
 - `src/components/ui/`: shadcn components (don't hand-edit unless needed)
-- `src/lib/`: shared helpers (auth, utils)
+- `src/lib/`: shared helpers (utils)
+- `src/lib/auth/`: auth: config, `requireSession()`, `authedAction()` / `authedRoute()`
 - `.github/workflows/ci.yml`: CI checks
 
 ## Rules

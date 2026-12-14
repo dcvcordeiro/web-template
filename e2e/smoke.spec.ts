@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("home page loads on a phone-sized screen", async ({ page }) => {
-  await page.goto("/");
+test("login page loads on a phone-sized screen", async ({ page }) => {
+  await page.goto("/login");
 
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
 
   // Mobile-first check: nothing should force sideways scrolling
   const overflows = await page.evaluate(

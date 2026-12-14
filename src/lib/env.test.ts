@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseServerEnv } from "./env";
+import { parseAuthEnv, parseServerEnv } from "./env";
 
 describe("parseServerEnv", () => {
   it("accepts a Postgres connection string", () => {
@@ -28,5 +28,40 @@ describe("parseServerEnv", () => {
     }
     expect(message).toMatch(/DATABASE_URL/);
     expect(message).not.toMatch(/s3cret/);
+  });
+});
+
+describe("parseAuthEnv", () => {
+  const secret = "x".repeat(32);
+
+  it("needs only the secret", () => {
+    const env = parseAuthEnv({ BETTER_AUTH_SECRET: secret });
+    expect(env.AUTH_ALLOWED_EMAILS).toEqual([]);
+    expect(env.GOOGLE_CLIENT_ID).toBeUndefined();
+  });
+
+  it("rejects a short secret without printing it", () => {
+    expect(() => parseAuthEnv({ BETTER_AUTH_SECRET: "tooshort" })).toThrow(/BETTER_AUTH_SECRET/);
+    expect(() => parseAuthEnv({ BETTER_AUTH_SECRET: "tooshort" })).not.toThrow(/tooshort/);
+  });
+
+  it("splits email lists on commas and spaces, lowercased", () => {
+    const env = parseAuthEnv({
+      BETTER_AUTH_SECRET: secret,
+      AUTH_ALLOWED_EMAILS: " Me@Example.com,you@example.com  them@example.com ",
+    });
+    expect(env.AUTH_ALLOWED_EMAILS).toEqual(["me@example.com", "you@example.com", "them@example.com"]);
+  });
+
+  it("rejects an invalid email in a list", () => {
+    expect(() =>
+      parseAuthEnv({ BETTER_AUTH_SECRET: secret, AUTH_ADMIN_EMAILS: "not-an-email" }),
+    ).toThrow(/AUTH_ADMIN_EMAILS/);
+  });
+
+  it("treats blank optional values as unset", () => {
+    const env = parseAuthEnv({ BETTER_AUTH_SECRET: secret, GOOGLE_CLIENT_ID: "", BETTER_AUTH_URL: "" });
+    expect(env.GOOGLE_CLIENT_ID).toBeUndefined();
+    expect(env.BETTER_AUTH_URL).toBeUndefined();
   });
 });

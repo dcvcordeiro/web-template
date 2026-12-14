@@ -9,8 +9,8 @@ loadEnvConfig(process.cwd());
 // and `pnpm db:migrate` (applies them to the database).
 export default defineConfig({
   dialect: "postgresql",
-  // Each module owns its tables: src/modules/<module>/schema.ts
-  schema: "./src/modules/*/schema.ts",
+  // Auth tables are shared by every module; each module owns its own tables.
+  schema: ["./src/db/auth-schema.ts", "./src/modules/*/schema.ts"],
   out: "./drizzle",
   dbCredentials: {
     // Migrations use Neon's direct (unpooled) connection: the pooler runs in
