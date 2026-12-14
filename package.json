@@ -30,7 +30,7 @@
     "@next/env": "16.5.1",
     "@playwright/test": "1.66.0",
     "@serwist/turbopack": "^9.6.0",
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -39,7 +39,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "serwist": "^9.6.0",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
