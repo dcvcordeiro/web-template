@@ -19,7 +19,7 @@ I'm using these projects to learn, so explain non-obvious decisions briefly when
 - `pnpm dev`: run locally (http://localhost:3000)
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`
 - `pnpm db:generate`: create a migration from schema changes
-- `pnpm db:migrate`: apply migrations (Vercel runs this before every build)
+- `pnpm db:migrate`: apply migrations (Vercel runs this before every build, via `vercel.json`)
 - `vercel env pull .env.local`: sync env vars from Vercel
 
 ## Structure
